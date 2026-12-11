@@ -138,7 +138,7 @@ window.RESUME = {
   title: "Resume",
   lede: "What I've built, where, and the numbers behind it.",
   summary:
-    "Software engineer who works with business stakeholders to turn ambiguous problems into shipped systems in regulated, high-stakes environments. Helped modernize legacy reporting for 7M client accounts at Wells Fargo ($4M/yr savings) and led a bank-wide innovation program that sourced problems from senior executives and produced 5 patent applications. Co-founder building a real-time multimodal AI coaching platform. Speaker and creator (20k+ audience) who explains technical systems to any audience.",
+    "Software engineer who carries code from stakeholder discovery to production cutover in regulated environments. Shipped a Wells Fargo reporting rewrite for 7M client accounts ($4M/yr saved), ran an executive-sourced innovation program yielding 5 patent applications, and co-founded a real-time multimodal AI startup.",
   experience: [
     {
       org: "Wells Fargo",
@@ -146,12 +146,12 @@ window.RESUME = {
       location: "Charlotte, NC",
       dates: "Feb 2025 – Present",
       bullets: [
-        "Analyzed a 500-job monolith application and rewrote 20 Perl and PL/SQL daily trust account performance reporting batch jobs for financial advisors, saving $4M per year; led production releases affecting 7M clients.",
-        "Remediated security vulnerabilities on 10+ Java Spring Boot REST API microservices for net worth calculation software using Checkmarx, Octane, Splunk, OCP.",
-        "Used Devin to help modernize a 20+ year-old Perl & Oracle reporting application, migrating 20+ batch jobs into one Java Spring Batch framework.",
-        "Created Python scripts that auto-create 1000s of unit tests and run automated data validation.",
-        "Invented and led a FinTech hackathon for 150 analysts and an AI initiative for 60+ employees, resulting in 5 patent applications; co-authored a USPTO patent filing.",
-        "Mentor interns and analysts 1:1; speak on innovation panels and podcasts to audiences of 300+, sharing career advice.",
+        "Shipped a rewrite of 20 Perl and PL/SQL trust-account performance reporting jobs carved out of a 500-job monolith for financial advisors, saving $4M/yr; led the production releases affecting 7M clients.",
+        "Drove AI-assisted modernization with Devin of a 20+ year-old Perl and Oracle application, consolidating 20+ batch jobs into a single Java Spring Batch framework.",
+        "Remediated security vulnerabilities across 10+ Spring Boot REST microservices for net-worth calculation on Red Hat OpenShift, verified with Checkmarx, Splunk, and Octane.",
+        "Built Python tooling that auto-generates 1000s of unit tests and automates data validation.",
+        "Founded and led a FinTech hackathon for 150 analysts and an AI initiative for 60+ employees, sourcing problems from senior executives; produced 5 patent applications and co-authored a USPTO filing.",
+        "Mentor interns and analysts 1:1; speak on innovation panels and podcasts to audiences of 300+.",
       ],
     },
     {
@@ -160,19 +160,8 @@ window.RESUME = {
       location: "Charlotte, NC",
       dates: "Apr 2026 – Present",
       bullets: [
-        "Co-founding an AI platform that gives people reps at difficult conversations, with repeated practice, personalized feedback, and measurable growth over time.",
-        "Architecting real-time multimodal audio and video pipelines using LiveKit Agents, faster-whisper, DeepFace, and Google Gemini Live.",
-        "Engineering the Python/FastAPI backend with Celery and Redis task queues for facial and acoustic feature extraction (OpenCV, DeepFace, librosa).",
-        "Developing the Flutter/Dart mobile app on Cloudflare R2 and PostgreSQL/Supabase, containerized with Docker and tested with pytest and Flutter Test ahead of a ~100-person beta.",
-      ],
-    },
-    {
-      org: "Lauren Bourque Co.",
-      role: "Founder, Coach, Content Creator",
-      location: "Charlotte, NC",
-      dates: "Aug 2026 – Present",
-      bullets: [
-        "Create short-form video and written content on leadership, wellness, and mindset, owning the full cycle from idea to publish: 6M+ views and a 20,000+ community.",
+        "Architecting real-time multimodal audio and video pipelines with LiveKit Agents, faster-whisper, DeepFace, and Google Gemini Live for an AI platform where users rehearse difficult conversations and get measurable feedback.",
+        "Engineered the Python/FastAPI backend with Celery and Redis queues for facial and acoustic feature extraction (OpenCV, librosa) and a Flutter app on Supabase and R2, containerized with Docker for a ~100-person beta.",
       ],
     },
     {
@@ -181,18 +170,18 @@ window.RESUME = {
       location: "Charlotte, NC",
       dates: "Oct 2021 – May 2024",
       bullets: [
-        "Part of $2M NSF-funded research: designed the UI/UX in Figma and built the Flutter prototype for a first-of-its-kind mobile app delivering real-time, privacy-preserving, AI-driven video analytics to improve worker safety; contributed to 2 publications.",
-        "Built the cloud backend (Firebase, AWS AppSync, Amplify, DynamoDB, SNS) and used Python and SQL to detect anomalies in real-time data, testing end-to-end on a job site in Uptown Charlotte.",
+        "Deployed a privacy-preserving, real-time AI video analytics app for worker safety on a live job site in Uptown Charlotte, owning the Figma UI/UX, Flutter client, and AWS backend (AppSync, Amplify, DynamoDB, SNS).",
+        "Detected anomalies in real-time field data with Python and SQL; $2M NSF-funded research, 2 publications.",
       ],
     },
     {
       org: "Wells Fargo",
       role: "Software Engineering Intern",
       location: "Charlotte, NC",
-      dates: "Jun 2023 – Aug 2023, Jun 2024 – Aug 2024",
+      dates: "Summers 2023, 2024",
       bullets: [
-        "Part of the first intern team to ship a project to production, in ~8 weeks: an admin tool (Java, Spring Boot, .NET) that reassigns 1000s of financial plans to new advisors.",
-        "Maintained money movement software (C#, ASP.NET, SQL) handling billions of dollars in daily transactions.",
+        "Shipped an admin tool (Java, Spring Boot, .NET) reassigning 1000s of financial plans, in ~8 weeks as the first intern team to reach production.",
+        "Maintained money-movement software (C#, ASP.NET, SQL) handling billions of dollars in daily transactions.",
       ],
     },
     {
@@ -201,17 +190,7 @@ window.RESUME = {
       location: "Portland, ME",
       dates: "Jun 2022 – Aug 2022",
       bullets: [
-        "Built a production program (Python, SQL, Snowflake, MongoDB, Kafka) that cleansed 1.9M+ addresses, giving the company a reliable customer list for analytics and marketing.",
-      ],
-    },
-    {
-      org: "Progress Engineering, LLC",
-      role: "Controls, Software Engineering, and Project Management Intern",
-      location: "Manchester, ME",
-      dates: "Sep 2020 – Jul 2021",
-      bullets: [
-        "Built sawmill optimization software in C#, adding $100k+ profit for sawmills, and designed HMI/SCADA systems and PLC programs for mill automation.",
-        "Served as project manager on $50k automation projects at a brewery and a truss factory.",
+        "Built a production data pipeline (Python, SQL, Snowflake, MongoDB, Kafka) that cleansed 1.9M+ customer addresses, giving analytics and marketing a reliable customer list.",
       ],
     },
   ],
@@ -224,20 +203,17 @@ window.RESUME = {
     },
     {
       school: "University of North Carolina at Charlotte",
-      degree: "B.S., Computer Engineering, Concentration in Machine Learning",
+      degree: "B.S., Computer Engineering, Machine Learning Concentration",
       dates: "Dec 2024",
       note: "Magna Cum Laude",
     },
   ],
   skills: [
-    { label: "AI, Speech & Vision", items: ["LiveKit / LiveKit Agents", "Hume AI (EVI / Prosody)", "OpenAI Whisper", "Google Gemini / Gemini Live", "DeepFace", "OpenCV", "librosa", "PyTorch", "scikit-learn", "Model Context Protocol (MCP)"] },
-    { label: "AI Coding Tools", items: ["Claude Code", "Devin", "Codex", "GitHub Copilot"] },
-    { label: "Languages", items: ["Python", "Java", "Dart", "C#", "C++", "SQL", "PL/SQL", "Perl", "MATLAB", "NumPy", "pandas"] },
-    { label: "Backend & Distributed Systems", items: ["REST APIs", "FastAPI", "Uvicorn", "Celery / Celery Beat", "Redis", "Spring Boot", "Spring Batch", "ASP.NET", "boto3", "Postman"] },
-    { label: "Testing & QA", items: ["Unit, Integration, Regression, and Smoke Testing", "pytest", "Flutter Test", "JUnit", "Splunk", "Octane"] },
-    { label: "Mobile, Cloud & Databases", items: ["Flutter", "PostgreSQL / Supabase", "Cloudflare R2", "AWS (DynamoDB, AppSync, Amplify, SNS)", "Firebase", "Snowflake", "MongoDB", "Oracle", "Liquibase", "Apache Kafka"] },
-    { label: "DevOps, Enterprise & Security", items: ["Linux", "Docker / Docker Compose", "GitHub Actions", "AutoSys", "SonarQube", "Black Duck", "Checkmarx", "Harness", "Red Hat OpenShift Container Platform (OCP)"] },
-    { label: "Release & Collaboration", items: ["Agile / Scrum", "Jira", "Confluence", "ServiceNow (Change Management)"] },
+    { label: "Deployment", items: ["Stakeholder Discovery", "Executive Problem Sourcing", "Production Releases & Change Mgmt (ServiceNow)"] },
+    { label: "Applied AI", items: ["LiveKit Agents", "Gemini Live", "Whisper", "Hume AI", "DeepFace", "OpenCV", "PyTorch", "scikit-learn"] },
+    { label: "AI-Assisted Dev", items: ["Claude Code", "Devin", "GitHub Copilot", "Codex", "Prompt Engineering", "Model Context Protocol (MCP)"] },
+    { label: "Engineering", items: ["Python", "Java", "SQL/PL-SQL", "Dart", "C#", "Spring Boot/Batch", "FastAPI", "REST", "Celery", "Redis", "Kafka"] },
+    { label: "Platforms", items: ["Kubernetes (Red Hat OpenShift)", "CI/CD (GitHub Actions, Harness)", "Docker", "AWS", "Snowflake", "Oracle"] },
   ],
   honors: ["Women's All-American Disc Golfer (collegiate)"],
   publications: [
