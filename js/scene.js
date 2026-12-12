@@ -1005,7 +1005,7 @@
         const r = im.src ? M.ratio(im.src, [3, 4]) : 0.75;
         ratioSum += r;
         return im.src
-          ? `<img src="${esc(im.src)}" alt="${esc(im.alt || "")}" ${M.attrs(im.src, [3, 4])} style="--r:${r}" loading="lazy" decoding="async">`
+          ? `<img data-src="${esc(im.src)}" alt="${esc(im.alt || "")}" ${M.attrs(im.src, [3, 4])} style="--r:${r}" loading="lazy" decoding="async">`
           : `<div class="ph" role="img" aria-label="${esc(im.alt || "Photo placeholder")}" style="--r:${r}"><span>${esc(im.alt || "Photo")}</span></div>`;
       })
       .join("");
@@ -1023,11 +1023,26 @@
     return el;
   });
 
+  // Card photos wait until the story starts (first scroll) or the page has settled, so they
+  // never compete with the header, fonts and quote for the first paint. The cards are stacked
+  // on a fixed stage, so loading="lazy" alone would fetch every photo on load.
+  let cardImgsLoaded = false;
+  function loadCardImgs() {
+    if (cardImgsLoaded) return;
+    cardImgsLoaded = true;
+    stage.querySelectorAll("img[data-src]").forEach((img) => {
+      img.src = img.getAttribute("data-src");
+      img.removeAttribute("data-src");
+    });
+  }
+  window.addEventListener("load", () => setTimeout(loadCardImgs, 3000), { once: true });
+
   const easeOut = (t) => 1 - (1 - t) * (1 - t);
   const easeIn = (t) => t * t;
   let storyP = -1, storyStarted = null;
   function updateStory(p) {
     const started = window.scrollY > 6;
+    if (started) loadCardImgs();
     if (p === storyP && started === storyStarted) return;
     storyP = p; storyStarted = started;
     quote.classList.toggle("is-gone", started);
