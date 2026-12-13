@@ -252,13 +252,13 @@
 
   // Projects: typing at a desk; lines of code fill the screen and scroll. Tap: the build goes green.
   SCENES.code = (() => {
-    const W = 56, H = 40, FLOOR = 37, OY = FLOOR - (SEAT.length - 1), LX = 5;
-    const DESK = { x0: 17, x1: 50, y: OY + 18 };
+    const W = 60, H = 40, FLOOR = 37, OY = FLOOR - (SEAT.length - 1), LX = 5;
+    const DESK = { x0: 17, x1: 53, y: OY + 18 };
     const KEYS = { x0: 20, x1: 30, y: DESK.y - 1 };
-    const SCR = { x0: 33, x1: 44, y0: OY + 4, y1: OY + 12 }; // the screen, bezel outside it
-    const ROWS = [SCR.y0 + 2, SCR.y0 + 4, SCR.y0 + 6];
+    const SCR = { x0: 31, x1: 46, y0: OY + 3, y1: OY + 12 }; // the screen, bezel outside it
+    const ROWS = [SCR.y0 + 2, SCR.y0 + 4, SCR.y0 + 6, SCR.y0 + 8];
     const COL0 = SCR.x0 + 2, COLS = SCR.x1 - SCR.x0 - 3;
-    const CUP_AT = { x: 47, y: DESK.y - 4 };
+    const CUP_AT = { x: 50, y: DESK.y - 4 };
     const CPS = 9; // pixels of code per second
     // Line k of the program: an indent, then a few coloured tokens.
     function codeLine(k) {
@@ -317,7 +317,7 @@
       egg: { label: "Run the build", x: SCR.x0 - 3, y: SCR.y0 - 3, w: SCR.x1 - SCR.x0 + 7, h: DESK.y - SCR.y0 + 4 },
       bubbleAt: { x: LX + 12 }, bubble: "Shipped.",
       base(g) {
-        gravel(g, W, H); citrusPot(g, 54, 37); chair(g, LX, OY, FLOOR); deskLegs(g, DESK, FLOOR);
+        gravel(g, W, H); citrusPot(g, 57, 37); chair(g, LX, OY, FLOOR); deskLegs(g, DESK, FLOOR);
       },
       draw(g, now, still, st) {
         const s = still ? 7.3 : Math.max(0, now - st.t0);
