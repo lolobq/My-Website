@@ -41,6 +41,7 @@
     }
   }
   function line(g, x0, y0, x1, y1, fn) {
+    if (![x0, y0, x1, y1].every(Number.isInteger)) return; // Bresenham only ends on whole pixels
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
     const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     let err = dx + dy, i = 0;
@@ -285,7 +286,8 @@
     const g = ctx;
     g.clearRect(0, 0, W, H);
     g.drawImage(base, 0, 0);
-    let s = still ? LINE_S * 1.55 : now - pageAt;
+    // A rAF timestamp can be a little earlier than the clock() that set pageAt: never go below 0.
+    let s = still ? LINE_S * 1.55 : Math.max(0, now - pageAt);
     let flip = null;
     if (!still && s >= PAGE_S - FLIP_S) flip = Math.min(1, (s - (PAGE_S - FLIP_S)) / FLIP_S);
     if (!still && s >= PAGE_S) { page++; pageAt = now; s = 0; flip = null; }
