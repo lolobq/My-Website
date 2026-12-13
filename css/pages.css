@@ -86,9 +86,9 @@ body:not(.has-pdf-frame) .resume-pdf { place-items: start center; align-content:
   .resume-doc.sr-only { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 }
 
-/* ───────────── Projects and Resume: the sunset garden, without the sculptor ───────────── */
-body.page.page-projects, body.page.page-resume, body.page.page-contact { background: #4f377a; }
-.page-projects::before, .page-resume::before, .page-contact::before {
+/* ───────────── Projects, Resume, Coffee, About, Reflections, Speaking: the sunset garden, without the sculptor ───────────── */
+body.page.page-projects, body.page.page-resume, body.page.page-contact, body.page.page-about, body.page.page-reflections, body.page.page-speaking { background: #4f377a; }
+.page-projects::before, .page-resume::before, .page-contact::before, .page-about::before, .page-reflections::before, .page-speaking::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -98,9 +98,9 @@ body.page.page-projects, body.page.page-resume, body.page.page-contact { backgro
   image-rendering: crisp-edges;
 }
 @media (min-aspect-ratio: 4/5) {
-  .page-projects::before, .page-resume::before, .page-contact::before { background-image: url("../assets/img/garden-desktop.webp"); }
+  .page-projects::before, .page-resume::before, .page-contact::before, .page-about::before, .page-reflections::before, .page-speaking::before { background-image: url("../assets/img/garden-desktop.webp"); }
 }
-@media print { .page-projects::before, .page-resume::before, .page-contact::before { display: none; } }
+@media print { .page-projects::before, .page-resume::before, .page-contact::before, .page-about::before, .page-reflections::before, .page-speaking::before { display: none; } }
 /* Projects is one screen: header, title, one row of tiles. Nothing scrolls; js/pages.js moves the queue. */
 body.page.page-projects { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; }
 .page-projects .page-main { display: flex; flex-direction: column; height: 100%; max-width: none; padding: calc(var(--header-h) + 14px) 0 14px; }
@@ -451,3 +451,38 @@ body.page.page-contact { min-height: 0; }
 @media (max-width: 560px) { .coffee-bubble { font-size: 15px; padding: 4px 9px; } }
 @media (prefers-reduced-motion: reduce) { .coffee-bubble { animation: none; } }
 @media print { .coffee-stage, .coffee-scene { display: none; } }
+
+/* ───────────── Reflections: the sculptor writing at a garden desk (js/writing.js) ─────────────
+   Wide screens: fixed in the bottom-left corner, in the garden beside the stone box (writing.js
+   picks a whole pixel scale, --s, that fits the space there, so it never covers the box). Narrow
+   screens: under the box, on the left. The scene box is 52 x 33 logical px from the top of her head;
+   the 52 x 40 canvas overhangs it upward by its 7 empty rows. */
+.writing-stage { width: calc(52px * var(--s, 3)); }
+.writing-stage[data-mode="corner"] { position: fixed; left: 12px; bottom: 6px; z-index: 1; }
+.writing-stage[data-mode="below"] { position: relative; margin: 28px 0 0 4px; }
+.writing-scene { position: relative; width: 100%; aspect-ratio: 52 / 33; }
+.writing-scene canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: calc(100% * 40 / 33); pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.writing-stage .writing-egg {
+  position: absolute;
+  padding: 0; margin: 0; border: 0; border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.writing-egg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--paper); }
+.writing-bubble {
+  position: absolute;
+  margin: 0;
+  padding: 5px 11px;
+  font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 16px rgba(43, 34, 51, 0.25);
+  animation: tile-fade 200ms ease;
+}
+.writing-bubble:empty { visibility: hidden; animation: none; }
+@media (max-width: 560px) { .writing-bubble { font-size: 15px; padding: 4px 9px; } }
+@media (prefers-reduced-motion: reduce) { .writing-bubble { animation: none; } }
+@media print { .writing-stage { display: none; } }
