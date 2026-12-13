@@ -139,17 +139,28 @@
   // so she sits under it, on the left, at 3x or 4x.
   const MIN_S = 3, MAX_S = 6, PAD = 12;
   let scale = -1, mode = "";
+  // The garden backdrop (css/pages.css) is garden-desktop.webp, 288 x 180 px, drawn "cover" from the
+  // top centre and fixed. Its gravel paths cross the left side at these image rows (where a seated
+  // figure's feet belong); she sits on the lowest path that's on screen, never on a pool.
+  const BG = { w: 288, h: 180, paths: [161, 127, 103] };
+  let floorY = -1;
   function fit() {
     const side = blog.getBoundingClientRect().left - PAD * 2;
     const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 56;
+    const k = Math.max(innerWidth / BG.w, innerHeight / BG.h);
+    const onPath = BG.paths.map((r) => Math.round(r * k)).find((y) => y <= innerHeight - PAD);
+    const fy = onPath === undefined ? innerHeight - PAD : onPath; // screen y of her feet
     const byW = Math.floor(side / W);
-    const byH = Math.floor((innerHeight - head - PAD * 2) / VIS_H / 2); // at most half the height
+    const byH = Math.min(Math.floor((innerHeight - head - PAD * 2) / VIS_H / 2), // at most half the height
+      Math.floor((fy - head - PAD) / (VIS_H - (H - 1 - FLOOR))));                // her head stays under the header
     let s = Math.min(MAX_S, byW, byH), m = "corner";
     if (s < MIN_S) { m = "below"; s = Math.min(4, Math.max(MIN_S, Math.floor((blog.clientWidth || 0) / W / 2))); }
-    if (s === scale && m === mode) return;
-    scale = s; mode = m;
+    if (s === scale && m === mode && fy === floorY) return;
+    scale = s; mode = m; floorY = fy;
     stage.dataset.mode = m;
     stage.style.setProperty("--s", String(s));
+    // The canvas ends (H - 1 - FLOOR) rows below her shoes: put the shoes on the path.
+    stage.style.bottom = m === "corner" ? `${innerHeight - fy - (H - 1 - FLOOR) * s}px` : "";
   }
   fit();
   addEventListener("resize", fit);
