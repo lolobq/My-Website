@@ -794,35 +794,48 @@ test.describe("projects", () => {
   });
 });
 
-test.describe("reflections: the writing sculptor", () => {
-  test("canvas and egg render with no errors; tapping the notebook shows the bubble", async ({ page }) => {
-    const errs = watchErrors(page);
-    await page.goto("/reflections.html");
-    const stage = page.locator(".writing-stage");
-    await expect(stage.locator("canvas[role=img]")).toHaveCount(1);
-    const egg = page.getByRole("button", { name: "Turn the page" });
-    const box = await egg.boundingBox();
-    expect(box && box.width >= 44 && box.height >= 44, "egg is a 44px+ tap target").toBe(true);
-    await egg.click();
-    await expect(page.locator(".writing-bubble")).not.toHaveText("");
-    expectNoErrors(errs, "reflections writing scene");
-  });
-
-  test("sits beside the stone box (desktop) or under it (phones), never over it; no sideways scroll", async ({ page }, testInfo) => {
-    await page.goto("/reflections.html");
-    const r = await page.evaluate(() => {
-      const s = document.querySelector(".writing-stage").getBoundingClientRect();
-      const b = document.getElementById("reflections").getBoundingClientRect();
-      return {
-        mode: document.querySelector(".writing-stage").dataset.mode,
-        overlaps: !(s.right <= b.left || s.left >= b.right || s.bottom <= b.top || s.top >= b.bottom),
-        sideways: document.documentElement.scrollWidth > window.innerWidth,
-      };
+test.describe("corner scenes: writing (Reflections), typing (Projects), speaking (Speaking)", () => {
+  const SCENES = [
+    { page: "/reflections.html", scene: "write", egg: "Turn the page", box: "#reflections" },
+    { page: "/projects.html", scene: "code", egg: "Run the build", box: ".tiles > li.is-current", noBelow: true },
+    { page: "/speaking.html", scene: "speak", egg: "Applaud", box: "#speaking" },
+  ];
+  for (const sc of SCENES) {
+    test(`${sc.scene}: canvas and egg render with no errors; tapping shows the bubble`, async ({ page }, testInfo) => {
+      test.skip(!!sc.noBelow && testInfo.project.name.includes("mobile"), "hidden on phones (the page never scrolls)");
+      const errs = watchErrors(page);
+      await page.goto(sc.page);
+      const stage = page.locator(`.corner-stage[data-scene="${sc.scene}"]`);
+      await expect(stage.locator("canvas[role=img]")).toHaveCount(1);
+      const egg = page.getByRole("button", { name: sc.egg });
+      await egg.scrollIntoViewIfNeeded();
+      const box = await egg.boundingBox();
+      expect(box && box.width >= 44 && box.height >= 44, "egg is a 44px+ tap target").toBe(true);
+      await egg.click();
+      await expect(page.locator(".corner-bubble")).not.toHaveText("");
+      expectNoErrors(errs, `${sc.scene} corner scene`);
     });
-    expect(r.mode).toBe(testInfo.project.name.includes("mobile") ? "below" : "corner");
-    expect(r.overlaps, "scene never covers the posts").toBe(false);
-    expect(r.sideways).toBe(false);
-  });
+
+    test(`${sc.scene}: beside the content (desktop) or under it / hidden (phones), never over it; no sideways scroll`, async ({ page }, testInfo) => {
+      await page.goto(sc.page);
+      const r = await page.evaluate((sel) => {
+        const st = document.querySelector(".corner-stage");
+        const s = st.getBoundingClientRect();
+        const b = document.querySelector(sel).getBoundingClientRect();
+        return {
+          mode: st.dataset.mode,
+          hidden: st.hidden,
+          overlaps: !st.hidden && !(s.right <= b.left || s.left >= b.right || s.bottom <= b.top || s.top >= b.bottom),
+          sideways: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      }, sc.box);
+      const mobile = testInfo.project.name.includes("mobile");
+      expect(r.mode).toBe(mobile ? (sc.noBelow ? "none" : "below") : "corner");
+      expect(r.hidden).toBe(mobile && !!sc.noBelow);
+      expect(r.overlaps, "scene never covers the content").toBe(false);
+      expect(r.sideways).toBe(false);
+    });
+  }
 });
 
 test.describe("reflections", () => {

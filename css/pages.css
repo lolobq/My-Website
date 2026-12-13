@@ -454,25 +454,28 @@ body.page.page-contact { min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .coffee-bubble { animation: none; } }
 @media print { .coffee-stage, .coffee-scene { display: none; } }
 
-/* ───────────── Reflections: the sculptor writing at a garden desk (js/writing.js) ─────────────
-   Wide screens: fixed in the bottom-left corner, in the garden beside the stone box (writing.js
-   picks a whole pixel scale, --s, that fits the space there, so it never covers the box). Narrow
-   screens: under the box, on the left. The scene box is 52 x 33 logical px from the top of her head;
-   the 52 x 40 canvas overhangs it upward by its 7 empty rows. */
-.writing-stage { width: calc(52px * var(--s, 3)); }
-.writing-stage[data-mode="corner"] { position: fixed; left: 12px; bottom: 6px; z-index: 1; }
-.writing-stage[data-mode="below"] { position: relative; margin: 28px 0 0 4px; }
-.writing-scene { position: relative; width: 100%; aspect-ratio: 52 / 33; }
-.writing-scene canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: calc(100% * 40 / 33); pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
-.writing-stage .writing-egg {
+/* ───────────── Corner scenes (js/corner.js): the sculptor writing (Reflections), typing (Projects),
+   speaking at a podium (Speaking) ─────────────
+   Wide screens: fixed in the bottom-left corner, on a garden path, beside the page's content (corner.js
+   picks a whole pixel scale, --s, that fits the space there, and sets bottom so her feet are on the
+   path). Narrow screens: under the content, on the left (hidden on Projects, which never scrolls).
+   The scene box is --w x --vh logical px from the top of her head; the --w x --h canvas overhangs it
+   upward by its empty rows. */
+.corner-stage { width: calc(var(--w, 52) * var(--s, 3) * 1px); }
+.corner-stage[hidden] { display: none; }
+.corner-stage[data-mode="corner"] { position: fixed; left: 12px; bottom: 6px; z-index: 1; }
+.corner-stage[data-mode="below"] { position: relative; margin: 28px 0 0 4px; }
+.corner-scene { position: relative; width: 100%; aspect-ratio: var(--w) / var(--vh); }
+.corner-scene canvas { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: calc(100% * var(--h) / var(--vh)); pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.corner-stage .corner-egg {
   position: absolute;
   padding: 0; margin: 0; border: 0; border-radius: 4px;
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.writing-egg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--paper); }
-.writing-bubble {
+.corner-egg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--paper); }
+.corner-bubble {
   position: absolute;
   margin: 0;
   padding: 5px 11px;
@@ -484,7 +487,7 @@ body.page.page-contact { min-height: 0; }
   box-shadow: 0 0 0 2px var(--ink), 0 6px 16px rgba(43, 34, 51, 0.25);
   animation: tile-fade 200ms ease;
 }
-.writing-bubble:empty { visibility: hidden; animation: none; }
-@media (max-width: 560px) { .writing-bubble { font-size: 15px; padding: 4px 9px; } }
-@media (prefers-reduced-motion: reduce) { .writing-bubble { animation: none; } }
-@media print { .writing-stage { display: none; } }
+.corner-bubble:empty { visibility: hidden; animation: none; }
+@media (max-width: 560px) { .corner-bubble { font-size: 15px; padding: 4px 9px; } }
+@media (prefers-reduced-motion: reduce) { .corner-bubble { animation: none; } }
+@media print { .corner-stage { display: none; } }
