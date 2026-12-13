@@ -5,7 +5,7 @@
  * fixture posts), Coffee page, keyboard-only journey (journey 3).
  */
 const { test, expect } = require("@playwright/test");
-const { CALENDAR_URL, SEL, NAV_ORDER, norm, watchErrors, expectNoErrors, injectPosts, FIXTURE_POSTS } = require("./helpers");
+const { CALENDAR_URL, SEL, NAV_ORDER, norm, watchErrors, expectNoErrors, injectPosts, FIXTURE_POSTS, injectProjects, FIXTURE_PROJECTS } = require("./helpers");
 
 /** Headless Chromium has no PDF viewer; pretend it does so the desktop embed path runs. */
 const forcePdfViewer = (page) =>
@@ -285,8 +285,28 @@ test.describe("resume (just the PDF)", () => {
   });
 });
 
+test.describe("projects: shipped content", () => {
+  test("one Vision tile with its art, no queue controls; the tile opens its panel", async ({ page }) => {
+    const errs = watchErrors(page);
+    await page.goto("/projects.html");
+    await expect(page.locator(".tiles > li.tile")).toHaveCount(1);
+    await expect(page.locator(".queue-controls")).toHaveCount(0);
+    await expect(page.locator(".also")).toHaveCount(0);
+    const img = page.locator(".tile-art img");
+    await expect(img).toHaveAttribute("src", "assets/img/projects/vision.svg");
+    expect(await img.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
+    await page.locator("a.tile-link").click();
+    const dlg = page.locator("dialog#vision");
+    await expect(dlg).toHaveAttribute("open", "");
+    await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("Vision");
+    expectNoErrors(errs, "projects (Vision)");
+  });
+});
+
 test.describe("projects", () => {
-  const TILE_KEYS = ["smartcity", "capstone", "stealth-ai-startup", "job-search-agent-mcp-server"];
+  // The queue runs against the four-project set the page launched with (tests/fixtures).
+  test.beforeEach(({ page }) => injectProjects(page, FIXTURE_PROJECTS));
+  const TILE_KEYS = FIXTURE_PROJECTS.tiles;
   const tileLinks = (page) => page.locator(".tiles > li.tile a.tile-link");
 
   /** A viewport point that hits the open dialog element itself (its backdrop), or null. */
@@ -771,6 +791,37 @@ test.describe("projects", () => {
       expect(await untyped(page)).toBe(0);
       await expect(page.locator(".tiles")).not.toHaveClass(/is-entering/);
     });
+  });
+});
+
+test.describe("reflections: the writing sculptor", () => {
+  test("canvas and egg render with no errors; tapping the notebook shows the bubble", async ({ page }) => {
+    const errs = watchErrors(page);
+    await page.goto("/reflections.html");
+    const stage = page.locator(".writing-stage");
+    await expect(stage.locator("canvas[role=img]")).toHaveCount(1);
+    const egg = page.getByRole("button", { name: "Turn the page" });
+    const box = await egg.boundingBox();
+    expect(box && box.width >= 44 && box.height >= 44, "egg is a 44px+ tap target").toBe(true);
+    await egg.click();
+    await expect(page.locator(".writing-bubble")).not.toHaveText("");
+    expectNoErrors(errs, "reflections writing scene");
+  });
+
+  test("sits beside the stone box (desktop) or under it (phones), never over it; no sideways scroll", async ({ page }, testInfo) => {
+    await page.goto("/reflections.html");
+    const r = await page.evaluate(() => {
+      const s = document.querySelector(".writing-stage").getBoundingClientRect();
+      const b = document.getElementById("reflections").getBoundingClientRect();
+      return {
+        mode: document.querySelector(".writing-stage").dataset.mode,
+        overlaps: !(s.right <= b.left || s.left >= b.right || s.bottom <= b.top || s.top >= b.bottom),
+        sideways: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    expect(r.mode).toBe(testInfo.project.name.includes("mobile") ? "below" : "corner");
+    expect(r.overlaps, "scene never covers the posts").toBe(false);
+    expect(r.sideways).toBe(false);
   });
 });
 

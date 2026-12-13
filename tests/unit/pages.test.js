@@ -349,12 +349,33 @@ describe("reflections", () => {
   });
 });
 
+// The queue is exercised with the four-project set the page launched with (tests/fixtures), so its
+// behaviour stays covered whatever content.js ships; "projects: shipped content" checks the real page.
+const FOUR = (w) => { w.PROJECTS = JSON.parse(readFileSync(resolve(ROOT, "tests/fixtures/projects.json"), "utf8")); };
+
+describe("projects: shipped content", () => {
+  it("one Vision tile, no queue controls, no Also exploring; its panel says it's in progress", () => {
+    const { doc, errors } = loadPage("projects.html");
+    const tiles = [...doc.querySelectorAll(".tiles > li.tile")];
+    expect(tiles.map((t) => t.querySelector("a.tile-link").getAttribute("href"))).toEqual(["#vision"]);
+    expect(tiles[0].hasAttribute("inert")).toBe(false);
+    expect(tiles[0].querySelector(".tile-art img").getAttribute("src")).toBe("assets/img/projects/vision.svg");
+    expect(doc.querySelector(".queue-controls")).toBeNull();
+    expect(doc.querySelector(".also")).toBeNull();
+    expect(doc.querySelectorAll("dialog.project-panel").length).toBe(1);
+    const d = doc.getElementById("vision");
+    expect(d.querySelector(".item-meta").textContent).toMatch(/building/i);
+    expect(d.querySelector(".wb-placeholder")).not.toBeNull();
+    expect(errors).toEqual([]);
+  });
+});
+
 describe("projects", () => {
   const TILE_KEYS = ["smartcity", "capstone", "stealth-ai-startup", "job-search-agent-mcp-server"];
   const untyped = (doc) => [...doc.querySelectorAll(".tiles .tw-rest")].filter((e) => e.textContent).length;
 
   it("renders four tiles in TILE_KEYS order and the rest as Also exploring", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     const hrefs = [...doc.querySelectorAll(".tiles > li.tile a.tile-link")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(TILE_KEYS.map((k) => `#${k}`));
     const also = doc.querySelector(".also");
@@ -364,7 +385,7 @@ describe("projects", () => {
   });
 
   it("one dialog per project, labelled by its heading, with a Close button", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     const dialogs = [...doc.querySelectorAll("dialog.project-panel")];
     const links = doc.querySelectorAll("a[data-panel]");
     expect(dialogs.length).toBe(links.length);
@@ -375,19 +396,19 @@ describe("projects", () => {
   });
 
   it("no On the workbench section", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     expect([...doc.querySelectorAll("h2, h3")].some((h) => /on the workbench/i.test(h.textContent))).toBe(false);
   });
 
   it("tile text is available to screen readers immediately (sr-only copy)", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     const first = doc.querySelector(".tile-link");
     expect(first.querySelector(".tw").getAttribute("aria-hidden")).toBe("true");
     expect(first.querySelector(".sr-only").textContent).toMatch(/smartcity/i);
   });
 
   it("entrance typing starts empty and finishes at once on keydown", () => {
-    const { win, doc } = loadPage("projects.html");
+    const { win, doc } = loadPage("projects.html", { before: FOUR });
     expect(doc.querySelector(".tiles").classList.contains("is-entering")).toBe(true);
     expect(untyped(doc)).toBeGreaterThan(0);
     win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "a" }));
@@ -396,19 +417,19 @@ describe("projects", () => {
   });
 
   it.each(["scroll", "pointerdown", "wheel", "touchstart"])("entrance typing finishes on %s", (ev) => {
-    const { win, doc } = loadPage("projects.html");
+    const { win, doc } = loadPage("projects.html", { before: FOUR });
     win.dispatchEvent(new win.Event(ev));
     expect(untyped(doc)).toBe(0);
   });
 
   it("reduced motion shows everything immediately", () => {
-    const { doc } = loadPage("projects.html", { media: REDUCE });
+    const { doc } = loadPage("projects.html", { before: FOUR, media: REDUCE });
     expect(doc.querySelector(".tiles").classList.contains("is-entering")).toBe(false);
     expect(untyped(doc)).toBe(0);
   });
 
   it("clicking a tile opens its dialog and pushes #key; Close returns focus to the tile", () => {
-    const { win, doc } = loadPage("projects.html");
+    const { win, doc } = loadPage("projects.html", { before: FOUR });
     const link = doc.querySelector('a[data-panel="capstone"]');
     link.click();
     const d = doc.getElementById("capstone");
@@ -421,7 +442,7 @@ describe("projects", () => {
   });
 
   it("backdrop click (target is the dialog) closes it", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     doc.querySelector('a[data-panel="smartcity"]').click();
     const d = doc.getElementById("smartcity");
     d.dispatchEvent(new d.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
@@ -429,7 +450,7 @@ describe("projects", () => {
   });
 
   it("#key deep link opens that panel on load; hashchange to another key swaps panels", () => {
-    const { win, doc } = loadPage("projects.html", { hash: "#job-search-agent-mcp-server" });
+    const { win, doc } = loadPage("projects.html", { before: FOUR, hash: "#job-search-agent-mcp-server" });
     expect(doc.getElementById("job-search-agent-mcp-server").open).toBe(true);
     expect(doc.querySelector(".tiles").classList.contains("is-entering")).toBe(false);
     win.location.hash = "#capstone";
@@ -439,7 +460,7 @@ describe("projects", () => {
   });
 
   it("unknown #hash opens nothing; popstate to no hash closes an open panel", () => {
-    const { win, doc } = loadPage("projects.html", { hash: "#nope" });
+    const { win, doc } = loadPage("projects.html", { before: FOUR, hash: "#nope" });
     expect(doc.querySelectorAll("dialog[open]").length).toBe(0);
     win.location.hash = "#capstone";
     win.dispatchEvent(new win.HashChangeEvent("hashchange"));
@@ -487,7 +508,7 @@ describe("projects", () => {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     it("starts at tile 0: carousel region, polite silent status, neighbours inert, Previous disabled", () => {
-      const { doc } = loadPage("projects.html");
+      const { doc } = loadPage("projects.html", { before: FOUR });
       const q = doc.querySelector("section.queue");
       expect(q.getAttribute("role")).toBe("region");
       expect(q.getAttribute("aria-roledescription")).toBe("carousel");
@@ -501,7 +522,7 @@ describe("projects", () => {
     });
 
     it("prev/next buttons and dots move it and announce; disabled arrows do nothing", () => {
-      const { doc } = loadPage("projects.html");
+      const { doc } = loadPage("projects.html", { before: FOUR });
       const [prev, next] = doc.querySelectorAll(".queue-arrow");
       prev.click();
       expectAt(doc, 0, "");
@@ -515,7 +536,7 @@ describe("projects", () => {
     });
 
     it("keys on the queue: ArrowRight/Left, PageDown/Up, End/Home; modifiers ignored; focus follows", () => {
-      const { win, doc } = loadPage("projects.html");
+      const { win, doc } = loadPage("projects.html", { before: FOUR });
       const q = doc.querySelector(".queue");
       doc.querySelector(".tile.is-current .tile-link").focus();
       const key = (k, o = {}) => doc.activeElement.dispatchEvent(new win.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...o }));
@@ -536,7 +557,7 @@ describe("projects", () => {
     });
 
     it("wheel: one gesture = one tile, down = next; new gesture after quiet; ctrl+wheel (zoom) ignored", async () => {
-      const { win, doc } = loadPage("projects.html");
+      const { win, doc } = loadPage("projects.html", { before: FOUR });
       for (let k = 0; k < 10; k++) wheel(win, { deltaY: 30 });
       expectAt(doc, 1, label(doc, 1));
       await sleep(260);
@@ -557,7 +578,7 @@ describe("projects", () => {
     });
 
     it("wheel and swipe are ignored while a dialog is open", async () => {
-      const { win, doc } = loadPage("projects.html");
+      const { win, doc } = loadPage("projects.html", { before: FOUR });
       doc.querySelector('.tile.is-current a[data-panel]').click();
       expect(doc.querySelector("dialog[open]")).not.toBeNull();
       wheel(win, { deltaY: 100 });
@@ -568,7 +589,7 @@ describe("projects", () => {
     });
 
     it("swipe: left = next, right = previous, up = next; under 40px nothing", () => {
-      const { win, doc } = loadPage("projects.html");
+      const { win, doc } = loadPage("projects.html", { before: FOUR });
       const q = doc.querySelector(".queue");
       const swipe = (dx, dy) => { touch(win, q, "touchstart", 200, 300); touch(win, q, "touchend", 200 + dx, 300 + dy); };
       swipe(-100, 5);
@@ -582,7 +603,7 @@ describe("projects", () => {
     });
 
     it("#hash deep link moves the queue quietly and instantly; it opens the dialog", () => {
-      const { win, doc } = loadPage("projects.html", { hash: "#stealth-ai-startup" });
+      const { win, doc } = loadPage("projects.html", { before: FOUR, hash: "#stealth-ai-startup" });
       expectAt(doc, 2, "");
       expect(doc.getElementById("stealth-ai-startup").open).toBe(true);
       expect(doc.querySelector(".tiles").classList.contains("no-slide"), "no-slide removed after the jump").toBe(false);
@@ -592,7 +613,7 @@ describe("projects", () => {
     });
 
     it("an Also exploring deep link opens its panel and leaves the queue where it is", () => {
-      const { doc } = loadPage("projects.html");
+      const { doc } = loadPage("projects.html", { before: FOUR });
       doc.querySelectorAll(".queue-arrow")[1].click();
       doc.querySelector(".also a[data-panel]").click();
       expect(doc.querySelector("dialog[open]")).not.toBeNull();
@@ -600,7 +621,7 @@ describe("projects", () => {
     });
 
     it("each tile has its TILE_ART image (decorative, sized); the stealth art is a local generic SVG", () => {
-      const { doc } = loadPage("projects.html");
+      const { doc } = loadPage("projects.html", { before: FOUR });
       const tiles = [...doc.querySelectorAll(".tiles > li.tile")];
       tiles.forEach((t, i) => {
         const img = t.querySelector(".tile-art > img");
@@ -617,7 +638,7 @@ describe("projects", () => {
   });
 
   it("workbench panels show a labelled placeholder when there is no media", () => {
-    const { doc } = loadPage("projects.html");
+    const { doc } = loadPage("projects.html", { before: FOUR });
     const phs = doc.querySelectorAll("dialog .wb-placeholder");
     expect(phs.length).toBeGreaterThan(0);
     for (const ph of phs) {
