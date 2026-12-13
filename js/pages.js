@@ -246,7 +246,7 @@
       capstone: { src: "assets/img/projects/capstone.svg", alt: "", w: 160, h: 120 },
       "stealth-ai-startup": { src: "assets/img/projects/stealth-ai-startup.svg", alt: "", w: 160, h: 120 },
       "job-search-agent-mcp-server": { src: "assets/img/projects/job-search-agent-mcp-server.svg", alt: "", w: 160, h: 120 },
-      vision: { src: "assets/img/projects/vision.svg", alt: "", w: 160, h: 120 },
+      vision: { src: "assets/img/projects/vision-writing.webp", alt: "", w: 1200, h: 900, photo: true }, // Lauren, writing
     };
 
     const items = [
@@ -297,7 +297,7 @@
     const art = (key) => {
       const a = TILE_ART[key];
       return a && a.src
-        ? `<div class="tile-art"><img src="${esc(a.src)}" alt="${esc(a.alt || "")}" width="${a.w || 160}" height="${a.h || 120}" decoding="async"></div>`
+        ? `<div class="tile-art${a.photo ? " is-photo" : ""}"><img src="${esc(a.src)}" alt="${esc(a.alt || "")}" width="${a.w || 160}" height="${a.h || 120}" decoding="async"></div>`
         : "";
     };
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

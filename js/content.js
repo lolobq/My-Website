@@ -265,7 +265,7 @@ window.PROJECTS = {
       status: "Building now",
       summary: "Periodization for your priorities: an AI tool that keeps you on your #1 and #2 for the season.",
       description: "Periodization for your priorities. Athletes train in seasons: one or two things in build mode, everything else held at a minimum effective dose. Vision does that for your life. You set your #1 and #2 priorities for the season, and the AI tools you already use can check a plan against them and flag when something you're maintaining slips. I'm building it now as an MCP server or an AI harness.",
-      media: null,
+      media: { type: "image", src: "assets/img/projects/vision-writing.webp", alt: "Lauren writing in a notebook at a wooden table" },
     },
   ],
 };

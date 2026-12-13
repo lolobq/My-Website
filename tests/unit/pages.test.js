@@ -354,18 +354,18 @@ describe("reflections", () => {
 const FOUR = (w) => { w.PROJECTS = JSON.parse(readFileSync(resolve(ROOT, "tests/fixtures/projects.json"), "utf8")); };
 
 describe("projects: shipped content", () => {
-  it("one Vision tile, no queue controls, no Also exploring; its panel says it's in progress", () => {
+  it("one Vision tile (her writing photo), no queue controls, no Also exploring; its panel says it's in progress", () => {
     const { doc, errors } = loadPage("projects.html");
     const tiles = [...doc.querySelectorAll(".tiles > li.tile")];
     expect(tiles.map((t) => t.querySelector("a.tile-link").getAttribute("href"))).toEqual(["#vision"]);
     expect(tiles[0].hasAttribute("inert")).toBe(false);
-    expect(tiles[0].querySelector(".tile-art img").getAttribute("src")).toBe("assets/img/projects/vision.svg");
+    expect(tiles[0].querySelector(".tile-art img").getAttribute("src")).toBe("assets/img/projects/vision-writing.webp");
     expect(doc.querySelector(".queue-controls")).toBeNull();
     expect(doc.querySelector(".also")).toBeNull();
     expect(doc.querySelectorAll("dialog.project-panel").length).toBe(1);
     const d = doc.getElementById("vision");
     expect(d.querySelector(".item-meta").textContent).toMatch(/building/i);
-    expect(d.querySelector(".wb-placeholder")).not.toBeNull();
+    expect(d.querySelector(".wb-media img").getAttribute("alt")).toMatch(/writing/i);
     expect(errors).toEqual([]);
   });
 });

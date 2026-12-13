@@ -293,7 +293,7 @@ test.describe("projects: shipped content", () => {
     await expect(page.locator(".queue-controls")).toHaveCount(0);
     await expect(page.locator(".also")).toHaveCount(0);
     const img = page.locator(".tile-art img");
-    await expect(img).toHaveAttribute("src", "assets/img/projects/vision.svg");
+    await expect(img).toHaveAttribute("src", "assets/img/projects/vision-writing.webp");
     expect(await img.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
     await page.locator("a.tile-link").click();
     const dlg = page.locator("dialog#vision");
