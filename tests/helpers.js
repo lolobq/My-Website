@@ -52,6 +52,21 @@ async function injectPosts(page, posts) {
   });
 }
 
+/**
+ * Inject a fixture window.PROJECTS the same way (the queue tests run against the four-project
+ * set in tests/fixtures/projects.json, whatever content.js ships).
+ */
+async function injectProjects(page, projects) {
+  await page.route("**/js/content.js", async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()) + `
+;window.PROJECTS = ${JSON.stringify(projects)};
+`;
+    await route.fulfill({ response: res, body, headers: { ...res.headers(), "content-type": "application/javascript" } });
+  });
+}
+const FIXTURE_PROJECTS = require("./fixtures/projects.json");
+
 /** Fixture posts used by the Reflections tests. */
 const FIXTURE_POSTS = [
   {
@@ -194,6 +209,8 @@ async function smallTapTargets(page, min = 44) {
 module.exports = {
   CALENDAR_URL,
   injectPosts,
+  injectProjects,
+  FIXTURE_PROJECTS,
   FIXTURE_POSTS,
   PAGES,
   NAV_ORDER,

@@ -247,110 +247,25 @@ window.ABOUT = {
 
 /*
  * PROJECTS page.
+ *   tiles        keys of the projects that get a tile, in order (a case study's id or a slug of
+ *                the title); anything left out is listed under "Also exploring"
  *   caseStudies  [{ id, title, tag, summary, sections: [{ heading, body: [..] }], links: [{ label, href }] }]
  *                sections follow the FDE format: Problem / Constraints / What I built / Result / What I'd do next
- *   workbench    [{ title, status, description, media }] — media stays null until a demo exists
+ *   workbench    [{ title, status, summary?, description, media }] — summary is the tile's line
+ *                (description if absent); media stays null until a demo exists
  */
 window.PROJECTS = {
   title: "Projects",
-  lede: "Two finished projects, written up the way I'd walk a customer through them. Plus three I'm building right now.",
-  caseStudies: [
-    {
-      id: "smartcity",
-      title: "SmartCity worker-safety app",
-      tag: "NSF-funded research · UNC Charlotte TeCSAR Lab · 2021–2024",
-      summary: "A first-of-its-kind mobile app that turns live video into real-time, privacy-preserving safety insights for workers. Designed, built, field-tested, and published.",
-      sections: [
-        {
-          heading: "The problem",
-          body: [
-            "Job sites are dangerous, and no one can watch every camera. Our $2M NSF-funded research team at UNC Charlotte's TeCSAR Lab had AI that could analyze video in real time. The people keeping workers safe needed it on their phones, in a form they could act on.",
-          ],
-        },
-        {
-          heading: "Constraints",
-          body: [
-            "Real time: a late alert is a useless alert. Privacy: this was video of real people in a real city, so the analytics had to be privacy-preserving by design. Field conditions: it had to work on an actual job site, not just in the lab.",
-          ],
-        },
-        {
-          heading: "What I built",
-          body: [
-            "I designed the UI/UX in Figma and built the Flutter prototype. Behind it, I built the cloud backend on Firebase and AWS (AppSync, Amplify, DynamoDB, SNS) to move real-time data from the analytics to the app, and used Python and SQL to detect anomalies in that data.",
-            "The key tradeoff: privacy over raw footage. The app shows what's happening on site, not who's doing it.",
-          ],
-        },
-        {
-          heading: "Result",
-          body: [
-            "We tested it end to end on a job site in Uptown Charlotte. The research produced 2 publications, including a 2025 journal paper in Internet of Things on its real-world evaluation.",
-          ],
-        },
-      ],
-      links: [
-        { label: "Paper: From Lab to Field (Internet of Things, 2025)", href: "https://doi.org/10.1016/j.iot.2025.101716" },
-        { label: "Paper: Enhancing Situational Awareness in Surveillance (arXiv, 2023)", href: "https://arxiv.org/abs/2312.05629" },
-      ],
-    },
-    {
-      id: "capstone",
-      title: "Innovation capstone",
-      tag: "Wells Fargo · Program lead",
-      summary: "I went to senior executives for real problems, put 150+ analysts on them, and came out with 31 solutions and 5 patent applications.",
-      sections: [
-        {
-          heading: "The problem",
-          body: [
-            "A big bank has two things in abundance: real business problems and sharp early-career analysts. They rarely meet. Hackathons built on made-up prompts produce demos nobody adopts.",
-          ],
-        },
-        {
-          heading: "Constraints",
-          body: [
-            "A regulated, high-stakes enterprise, so solutions had to be things the business could actually take on. Scale: 150+ analysts across 7 U.S. sites. Disclosure: the problems and patents are confidential, so this write-up stays at the process level.",
-          ],
-        },
-        {
-          heading: "What I built",
-          body: [
-            "The program itself. I pitched senior executives across lines of business to source real problems, then ran the capstone, a FinTech hackathon, across 7 sites. I also led an AI initiative for 60+ employees.",
-            "The key tradeoff: start from problems executives already own instead of open-ended ideas. Fewer flashy pitches, more solutions with someone waiting for them.",
-          ],
-        },
-        {
-          heading: "Result",
-          body: [
-            "31 solutions. 5 are now USPTO patent applications being implemented. Prototypes from the program feed 250+ intern projects a year.",
-          ],
-        },
-        {
-          heading: "What I'd do next",
-          body: [
-            "The work didn't stop at demo day. We're tracking the patents through the process, and next summer, intern teams take the 31 solutions and actually build them. That's how innovation sticks at a bank.",
-          ],
-        },
-      ],
-      links: [],
-    },
-  ],
+  lede: "What I'm building right now.",
+  tiles: ["vision"],
+  caseStudies: [],
   workbench: [
     {
-      title: "Job-search agent (MCP server)",
-      status: "In progress",
-      description: "An AI agent with tool use that runs a job search for job seekers, with human approval of every application, Gmail integration, and a status dashboard.",
-      media: null,
-    },
-    {
-      title: "Stealth AI startup",
-      status: "Demo after beta",
-      description: "A real-time AI platform that gives people reps at the conversations they dread, for anyone who wants to communicate better.",
-      media: null,
-    },
-    {
-      title: "Biomarkers × recovery",
-      status: "Exploring",
-      description: "Correlating hormone and biomarker levels with training, recovery, and body composition, starting with my own bodybuilding data, for athletes who want to know what their bloodwork means.",
-      media: null,
+      title: "Vision",
+      status: "Building now",
+      summary: "Periodization for your priorities: an AI tool that keeps you on your #1 and #2 for the season.",
+      description: "Periodization for your priorities. Athletes train in seasons: one or two things in build mode, everything else held at a minimum effective dose. Vision does that for your life. You set your #1 and #2 priorities for the season, and the AI tools you already use can check a plan against them and flag when something you're maintaining slips. I'm building it now as an MCP server or an AI harness.",
+      media: { type: "image", src: "assets/img/projects/vision-writing.webp", alt: "Lauren writing in a notebook at a wooden table" },
     },
   ],
 };

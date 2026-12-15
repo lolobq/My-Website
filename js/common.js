@@ -150,6 +150,7 @@
     "assets/img/speaking-room.webp": [1200, 900],
     "assets/img/youtube.webp": [640, 800],
     "assets/lauren.jpg": [480, 480],
+    "assets/img/projects/vision-writing.webp": [1200, 900],
   };
   const size = (src, fallback) => SIZES[src] || fallback || [4, 3];
   window.Media = {

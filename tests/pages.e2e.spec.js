@@ -5,7 +5,7 @@
  * fixture posts), Coffee page, keyboard-only journey (journey 3).
  */
 const { test, expect } = require("@playwright/test");
-const { CALENDAR_URL, SEL, NAV_ORDER, norm, watchErrors, expectNoErrors, injectPosts, FIXTURE_POSTS } = require("./helpers");
+const { CALENDAR_URL, SEL, NAV_ORDER, norm, watchErrors, expectNoErrors, injectPosts, FIXTURE_POSTS, injectProjects, FIXTURE_PROJECTS } = require("./helpers");
 
 /** Headless Chromium has no PDF viewer; pretend it does so the desktop embed path runs. */
 const forcePdfViewer = (page) =>
@@ -285,8 +285,28 @@ test.describe("resume (just the PDF)", () => {
   });
 });
 
+test.describe("projects: shipped content", () => {
+  test("one Vision tile with its art, no queue controls; the tile opens its panel", async ({ page }) => {
+    const errs = watchErrors(page);
+    await page.goto("/projects.html");
+    await expect(page.locator(".tiles > li.tile")).toHaveCount(1);
+    await expect(page.locator(".queue-controls")).toHaveCount(0);
+    await expect(page.locator(".also")).toHaveCount(0);
+    const img = page.locator(".tile-art img");
+    await expect(img).toHaveAttribute("src", "assets/img/projects/vision-writing.webp");
+    expect(await img.evaluate((im) => im.complete && im.naturalWidth > 0)).toBe(true);
+    await page.locator("a.tile-link").click();
+    const dlg = page.locator("dialog#vision");
+    await expect(dlg).toHaveAttribute("open", "");
+    await expect(dlg.getByRole("heading", { level: 2 })).toHaveText("Vision");
+    expectNoErrors(errs, "projects (Vision)");
+  });
+});
+
 test.describe("projects", () => {
-  const TILE_KEYS = ["smartcity", "capstone", "stealth-ai-startup", "job-search-agent-mcp-server"];
+  // The queue runs against the four-project set the page launched with (tests/fixtures).
+  test.beforeEach(({ page }) => injectProjects(page, FIXTURE_PROJECTS));
+  const TILE_KEYS = FIXTURE_PROJECTS.tiles;
   const tileLinks = (page) => page.locator(".tiles > li.tile a.tile-link");
 
   /** A viewport point that hits the open dialog element itself (its backdrop), or null. */
@@ -772,6 +792,50 @@ test.describe("projects", () => {
       await expect(page.locator(".tiles")).not.toHaveClass(/is-entering/);
     });
   });
+});
+
+test.describe("corner scenes: writing (Reflections), typing (Projects), speaking (Speaking)", () => {
+  const SCENES = [
+    { page: "/reflections.html", scene: "write", egg: "Turn the page", box: "#reflections" },
+    { page: "/projects.html", scene: "code", egg: "Run the build", box: ".tiles > li.is-current", noBelow: true },
+    { page: "/speaking.html", scene: "speak", egg: "Applaud", box: "#speaking" },
+  ];
+  for (const sc of SCENES) {
+    test(`${sc.scene}: canvas and egg render with no errors; tapping shows the bubble`, async ({ page }, testInfo) => {
+      test.skip(!!sc.noBelow && testInfo.project.name.includes("mobile"), "hidden on phones (the page never scrolls)");
+      const errs = watchErrors(page);
+      await page.goto(sc.page);
+      const stage = page.locator(`.corner-stage[data-scene="${sc.scene}"]`);
+      await expect(stage.locator("canvas[role=img]")).toHaveCount(1);
+      const egg = page.getByRole("button", { name: sc.egg });
+      await egg.scrollIntoViewIfNeeded();
+      const box = await egg.boundingBox();
+      expect(box && box.width >= 44 && box.height >= 44, "egg is a 44px+ tap target").toBe(true);
+      await egg.click();
+      await expect(page.locator(".corner-bubble")).not.toHaveText("");
+      expectNoErrors(errs, `${sc.scene} corner scene`);
+    });
+
+    test(`${sc.scene}: beside the content (desktop) or under it / hidden (phones), never over it; no sideways scroll`, async ({ page }, testInfo) => {
+      await page.goto(sc.page);
+      const r = await page.evaluate((sel) => {
+        const st = document.querySelector(".corner-stage");
+        const s = st.getBoundingClientRect();
+        const b = document.querySelector(sel).getBoundingClientRect();
+        return {
+          mode: st.dataset.mode,
+          hidden: st.hidden,
+          overlaps: !st.hidden && !(s.right <= b.left || s.left >= b.right || s.bottom <= b.top || s.top >= b.bottom),
+          sideways: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      }, sc.box);
+      const mobile = testInfo.project.name.includes("mobile");
+      expect(r.mode).toBe(mobile ? (sc.noBelow ? "none" : "below") : "corner");
+      expect(r.hidden).toBe(mobile && !!sc.noBelow);
+      expect(r.overlaps, "scene never covers the content").toBe(false);
+      expect(r.sideways).toBe(false);
+    });
+  }
 });
 
 test.describe("reflections", () => {

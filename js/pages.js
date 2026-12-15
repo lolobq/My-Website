@@ -236,8 +236,8 @@
     const cases = P.caseStudies || [];
     const bench = P.workbench || [];
     const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    // Which projects get a tile, in order. Keys are a case study's id or a slug of the title.
-    const TILE_KEYS = ["smartcity", "capstone", "stealth-ai-startup", "job-search-agent-mcp-server"];
+    // Which projects get a tile, in order (PROJECTS.tiles; default: all of them). Keys are a case
+    // study's id or a slug of the title.
     // The picture at the top of each tile. Swap in a real screenshot by changing src (and alt,
     // if it says something the title doesn't); width/height keep the box from shifting.
     // The startup stays generic (disclosure rule): no screenshot, logo or name.
@@ -246,12 +246,14 @@
       capstone: { src: "assets/img/projects/capstone.svg", alt: "", w: 160, h: 120 },
       "stealth-ai-startup": { src: "assets/img/projects/stealth-ai-startup.svg", alt: "", w: 160, h: 120 },
       "job-search-agent-mcp-server": { src: "assets/img/projects/job-search-agent-mcp-server.svg", alt: "", w: 160, h: 120 },
+      vision: { src: "assets/img/projects/vision-writing.webp", alt: "", w: 1200, h: 900, photo: true }, // Lauren, writing
     };
 
     const items = [
       ...cases.map((c) => ({ kind: "case", key: c.id || slug(c.title), title: c.title, meta: c.tag, line: c.summary, data: c })),
-      ...bench.map((w) => ({ kind: "bench", key: slug(w.title), title: w.title, meta: w.status, line: w.description, data: w })),
+      ...bench.map((w) => ({ kind: "bench", key: slug(w.title), title: w.title, meta: w.status, line: w.summary || w.description, data: w })),
     ];
+    const TILE_KEYS = Array.isArray(P.tiles) ? P.tiles : items.map((it) => it.key);
     const byKey = new Map(items.map((it) => [it.key, it]));
     const tiles = TILE_KEYS.map((k) => byKey.get(k)).filter(Boolean);
     const extras = items.filter((it) => !TILE_KEYS.includes(it.key));
@@ -295,7 +297,7 @@
     const art = (key) => {
       const a = TILE_ART[key];
       return a && a.src
-        ? `<div class="tile-art"><img src="${esc(a.src)}" alt="${esc(a.alt || "")}" width="${a.w || 160}" height="${a.h || 120}" decoding="async"></div>`
+        ? `<div class="tile-art${a.photo ? " is-photo" : ""}"><img src="${esc(a.src)}" alt="${esc(a.alt || "")}" width="${a.w || 160}" height="${a.h || 120}" decoding="async"></div>`
         : "";
     };
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

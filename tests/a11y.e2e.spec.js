@@ -9,7 +9,7 @@
  */
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { PAGES, scrollToPct, frames, injectPosts, FIXTURE_POSTS } = require("./helpers");
+const { PAGES, scrollToPct, frames, injectPosts, FIXTURE_POSTS, injectProjects, FIXTURE_PROJECTS } = require("./helpers");
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -68,6 +68,7 @@ test.describe("@a11y axe", () => {
   });
 
   test("projects with a dialog open", async ({ page }, testInfo) => {
+    await injectProjects(page, FIXTURE_PROJECTS);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/projects.html#capstone");
     await expect(page.locator("dialog#capstone")).toHaveAttribute("open", "");
@@ -75,6 +76,7 @@ test.describe("@a11y axe", () => {
   });
 
   test("projects with the queue at the last tile (status announced, Next aria-disabled)", async ({ page }, testInfo) => {
+    await injectProjects(page, FIXTURE_PROJECTS);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/projects.html");
     await page.locator(".queue-dot").last().click();
